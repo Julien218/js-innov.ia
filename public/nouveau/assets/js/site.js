@@ -327,6 +327,8 @@
     if (!f) return;
     if (f.size > MAX_FILE) { addMsg('bot', 'Ce fichier dépasse 10 Mo. Envoyez-le plutôt par WhatsApp, Julien le recevra directement.'); fileInput.value = ''; return; }
     if (!/^(image\/|application\/pdf|text\/)/.test(f.type) && !/\.(pdf|txt|heic|heif)$/i.test(f.name)) { addMsg('bot', 'Je peux recevoir une photo (JPG, PNG, WebP, HEIC), un PDF ou un fichier texte.'); fileInput.value = ''; return; }
+    const isText = /^text\//.test(f.type) || /\.txt$/i.test(f.name);
+    if (!isText && pendingFiles.length >= 3) { addMsg('bot', `Vous avez déjà joint 3 fichiers (${pendingFiles.map((x) => `« ${x.name} »`).join(', ')}), le maximum pour une demande. Transmettez-la d’abord, ou envoyez les autres sur WhatsApp.`); fileInput.value = ''; return; }
     attached = { file: f, name: f.name, type: f.type || 'fichier', size: f.size, text: '', preview: '' };
     if (f.type.startsWith('image/')) attached.preview = URL.createObjectURL(f);
     if (/^text\//.test(f.type) || /\.txt$/i.test(f.name)) attached.text = (await f.text()).slice(0, 3000);
@@ -489,7 +491,6 @@
       const a = attached;
       if (!a.text) {
         fileNote = a;
-        if (pendingFiles.length >= 3) pendingFiles.shift();
         pendingFiles.push(a.file);
       }
       content = a.text
