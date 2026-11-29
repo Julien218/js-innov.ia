@@ -27,7 +27,7 @@ const mime = {
   '.css': 'text/css; charset=utf-8', '.html': 'text/html; charset=utf-8', '.ico': 'image/x-icon',
   '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.map': 'application/json; charset=utf-8',
-  '.mp4': 'video/mp4', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff': 'font/woff', '.woff2': 'font/woff2',
+  '.mp4': 'video/mp4', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff': 'font/woff', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
 };
 
 const json = (response, status, value) => {
@@ -203,7 +203,7 @@ const sanitizeRealtimePageContext = (value = {}) => ({
 const serveStaticFile = (request, response, filePath) => {
   const size = statSync(filePath).size;
   const contentType = mime[extname(filePath).toLowerCase()] || 'application/octet-stream';
-  const cacheControl = filePath.endsWith('index.html') ? 'no-cache' : 'public, max-age=31536000, immutable';
+  const cacheControl = filePath.endsWith('.html') ? 'no-cache' : 'public, max-age=31536000, immutable';
   const range = request.headers.range;
 
   response.setHeader('Accept-Ranges', 'bytes');
@@ -417,6 +417,14 @@ createServer(async (request, response) => {
 
   const relativePath = normalize(pathname).replace(/^([/\\])+/, '');
   let filePath = join(dist, relativePath);
+  // Dossier statique avec sa propre page d'accueil (ex. /nouveau/) : on sert son index.html.
+  if (relativePath && filePath.startsWith(dist) && existsSync(filePath) && statSync(filePath).isDirectory() && existsSync(join(filePath, 'index.html'))) {
+    if (!pathname.endsWith('/')) {
+      response.writeHead(308, { Location: `${pathname}/` });
+      return response.end();
+    }
+    filePath = join(filePath, 'index.html');
+  }
   if (!filePath.startsWith(dist) || !existsSync(filePath) || !statSync(filePath).isFile()) filePath = join(dist, 'index.html');
 
   if (pathname === '/paiement-reussi' || pathname === '/catalogue-tarifs-brouillon' || pathname === '/validation' || pathname.startsWith('/validation/')) {

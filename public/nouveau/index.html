@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="fr-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JS-Innov.IA · Sites web, agents IA, vidéos et écrans pour commerces · Dour, Mons, Hainaut</title>
+<meta name="description" content="JS-Innov.IA crée des sites web intelligents, des agents IA comme Elynea, des vidéos pour vos réseaux, l'affichage dynamique Signelya et la facturation HainoFlow. Studio basé à Dour (Hainaut, Belgique). Automatisation intelligente, amplifiée par l'humain.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0B0B0F">
+<link rel="canonical" href="https://jsinnovia.com/">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/og-logo.png">
+<link rel="alternate" type="text/plain" href="llms.txt" title="Résumé du site pour les assistants IA">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_BE">
+<meta property="og:site_name" content="JS-Innov.IA">
+<meta property="og:title" content="JS-Innov.IA · Automatisation intelligente, amplifiée par l'humain">
+<meta property="og:description" content="Sites web, agents IA, vidéos réseaux sociaux, écrans Signelya et facturation HainoFlow pour les commerces et PME du Hainaut.">
+<meta property="og:image" content="https://jsinnovia.com/assets/img/og-logo.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="assets/fonts/cinzel-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css?v=20261129">
+
+<!-- Données structurées : lisibles par les moteurs et les agents IA -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": ["Organization", "ProfessionalService"],
+      "@id": "https://jsinnovia.com/#org",
+      "name": "JS-Innov.IA",
+      "url": "https://jsinnovia.com/",
+      "logo": "https://jsinnovia.com/assets/img/og-logo.png",
+      "slogan": "Automatisation intelligente, amplifiée par l'humain",
+      "founder": { "@type": "Person", "name": "Julien Pagin" },
+      "email": "info@jsinnovia.store",
+      "telephone": "+32494119090",
+      "areaServed": [{ "@type": "City", "name": "Dour" }, { "@type": "City", "name": "Mons" }, { "@type": "AdministrativeArea", "name": "Hainaut" }, { "@type": "Country", "name": "Belgique" }],
+      "address": { "@type": "PostalAddress", "addressLocality": "Dour", "addressRegion": "Hainaut", "addressCountry": "BE" },
+      "knowsAbout": ["Création de sites web", "Agents IA", "Automatisation", "Vidéos pour réseaux sociaux", "Affichage dynamique", "Facturation"],
+      "contactPoint": { "@type": "ContactPoint", "contactType": "customer service", "telephone": "+32494119090", "email": "info@jsinnovia.store", "availableLanguage": ["fr"] },
+      "potentialAction": { "@type": "CommunicateAction", "name": "Demander un devis", "target": "https://jsinnovia.com/#contact" }
+    },
+    {
+      "@type": "WebSite", "@id": "https://jsinnovia.com/#site", "url": "https://jsinnovia.com/", "name": "JS-Innov.IA", "inLanguage": "fr-BE", "publisher": { "@id": "https://jsinnovia.com/#org" }
+    },
+    {
+      "@type": "OfferCatalog", "name": "Offres JS-Innov.IA", "url": "https://jsinnovia.com/offres.html",
+      "itemListElement": [
+        { "@type": "Offer", "name": "Pack Starter — site vitrine", "priceSpecification": { "@type": "PriceSpecification", "minPrice": 790, "priceCurrency": "EUR", "valueAddedTaxIncluded": false } },
+        { "@type": "Offer", "name": "Pack Business — site, chatbot, CRM", "priceSpecification": { "@type": "PriceSpecification", "minPrice": 1790, "priceCurrency": "EUR", "valueAddedTaxIncluded": false } },
+        { "@type": "Offer", "name": "Pack Automation", "priceSpecification": { "@type": "PriceSpecification", "minPrice": 2990, "priceCurrency": "EUR", "valueAddedTaxIncluded": false } },
+        { "@type": "Offer", "name": "Pack Réseaux 4 — 4 Reels par mois", "price": 149, "priceCurrency": "EUR" },
+        { "@type": "Offer", "name": "Signelya Affichage", "price": 69, "priceCurrency": "EUR" },
+        { "@type": "Offer", "name": "HainoFlow Starter", "price": 19, "priceCurrency": "EUR" },
+        { "@type": "Offer", "name": "Js-Innov.IA Cartes — carte animée Classique", "price": 4.99, "priceCurrency": "EUR", "url": "https://carte.jsinnovia.com/" },
+        { "@type": "Offer", "name": "Js-Innov.IA Cartes — carte animée Premium", "price": 9.99, "priceCurrency": "EUR", "url": "https://carte.jsinnovia.com/" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+
+<!-- Icônes (trait or, style ligné de la charte) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></symbol>
+    <symbol id="i-web" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M7 21h10M9 12l-2 2 2 2M15 12l2 2-2 2"/></symbol>
+    <symbol id="i-agent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M8 6h8a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4h-3l-4 3v-3H8a4 4 0 0 1-4-4v-4a4 4 0 0 1 4-4z"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3"/></symbol>
+    <symbol id="i-screen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="13" rx="2"/><path d="M8 21h8M12 16v5M7 8l3 2-3 2M12 12h5"/></symbol>
+    <symbol id="i-invoice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h5"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h13"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-2.5-6.5z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+    <symbol id="i-wa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.3-4A8.5 8.5 0 1 1 8 18.8z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.6-2-1-1 .8a4 4 0 0 1-1.7-1.7l.8-1-1-2z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10V4a1.5 1.5 0 0 1 3 0v6M14 10V5.5a1.5 1.5 0 0 1 3 0V13M17 9.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-4.8-2.4L4.6 15a1.5 1.5 0 0 1 2.3-1.9L8 14.5"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="15" height="12" rx="1.5"/><path d="M2 8h15M8 20l6.5-6.5 2 2L10 22H8z"/><circle cx="19" cy="5" r="3.5"/><path d="M19 3.5v3M17.5 5h3"/></symbol>
+  </defs>
+</svg>
+
+<div class="sky" aria-hidden="true"></div>
+<canvas class="stars" aria-hidden="true"></canvas>
+
+<!-- Bandeau offre -->
+<div class="promo" id="promo" role="region" aria-label="Offre du moment">
+  <div class="wrap">
+    <div class="glass">
+      <span class="promo-bar" aria-hidden="true"></span>
+      <svg class="promo-ico" aria-hidden="true"><use href="#i-plus"/></svg>
+      <div class="promo-copy">
+        <strong>Votre site web professionnel, créé avec l'IA</strong>
+        <span>Je crée votre site en un rien de temps, puis je reste à vos côtés : une modification, une idée ? Je prends la main.</span>
+      </div>
+      <div class="promo-act">
+        <a class="btn btn-line" href="#contact">Profiter de l'offre dès maintenant</a>
+        <button class="promo-x" type="button" data-promo-close>✕ Pas intéressé</button>
+      </div>
+      <div class="timer" aria-hidden="true">
+        <div class="tick"><div class="ring"><svg viewBox="0 0 50 50"><circle class="bg" cx="25" cy="25" r="22"/><circle class="fg" data-ring="m" cx="25" cy="25" r="22"/></svg><b data-t="m">15</b></div>minutes</div>
+        <div class="tick"><div class="ring"><svg viewBox="0 0 50 50"><circle class="bg" cx="25" cy="25" r="22"/><circle class="fg" data-ring="s" cx="25" cy="25" r="22"/></svg><b data-t="s">0</b></div>secondes</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Navigation -->
+<header class="nav wrap" id="nav">
+  <nav class="glass" aria-label="Navigation principale">
+    <a class="brand" href="./" aria-label="JS-Innov.IA, accueil">
+      <img src="assets/img/logo-phenix.webp" alt="" width="40" height="42">
+      <span>JS-Innov.IA</span>
+    </a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-menu><svg aria-hidden="true"><use href="#i-menu"/></svg><span class="sr-only">Menu</span></button>
+    <ul id="menu">
+      <li><a href="#cartes">Cartes animées</a></li>
+      <li><a href="#univers">Ce que je crée</a></li>
+      <li><a href="#elynea">Elynea</a></li>
+      <li><a href="#realisations">Réalisations</a></li>
+      <li><a href="offres.html">Offres &amp; tarifs</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <button class="btn btn-gold btn-nav" type="button" data-open-agent>Parler à Elynea</button>
+  </nav>
+</header>
+
+<main id="main">
+
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="h-hero" data-parallax>
+    <div class="wrap hero-stage">
+      <p class="mega" aria-hidden="true"><span class="back">INNOV</span><span class="front">.IA</span></p>
+
+      <div class="hero-copy">
+        <span class="kicker">Studio IA · Dour · Mons · Hainaut</span>
+        <h1 id="h-hero">Des sites, des agents IA et des vidéos qui <em>travaillent pour votre commerce</em>, même quand vous êtes fermé.</h1>
+        <p class="hero-lede">JS-Innov.IA conçoit votre présence numérique complète : site web, assistant IA qui répond et réserve, Reels pour vos réseaux, écrans en vitrine et facturation. L'IA accélère, l'humain valide chaque détail.</p>
+        <div class="hero-cta">
+          <button class="btn btn-gold" type="button" data-open-agent>Parler à Elynea <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <a class="btn btn-glass" href="offres.html">Voir les offres et tarifs</a>
+        </div>
+        <p class="sign"><b aria-hidden="true">Julien P@gin</b> fondateur, votre interlocuteur du début à la fin</p>
+      </div>
+
+      <div class="phoenix" aria-hidden="true">
+        <div class="halo"></div>
+        <div class="orbit"></div>
+        <div class="orbit o2"></div>
+        <img src="assets/img/phenix-hero.webp" alt="" width="1100" height="1151" fetchpriority="high">
+      </div>
+
+      <div class="live-card glass" role="group" aria-label="Elynea, assistante du site">
+        <div class="row"><span class="dot" aria-hidden="true"></span><strong>Elynea est en ligne</strong></div>
+        <p>Posez votre question comme vous voulez :</p>
+        <div class="modes">
+          <button type="button" data-open-agent data-mode="text"><svg aria-hidden="true"><use href="#i-text"/></svg>Écrire</button>
+          <button type="button" data-open-agent data-mode="voice"><svg aria-hidden="true"><use href="#i-mic"/></svg>Parler</button>
+          <button type="button" data-open-agent data-mode="file"><svg aria-hidden="true"><use href="#i-clip"/></svg>Envoyer un fichier</button>
+        </div>
+      </div>
+      <span class="scroll-hint" aria-hidden="true"><i></i>Découvrir</span>
+    </div>
+  </section>
+
+  <!-- CARTES ANIMÉES -->
+  <section class="sec cartes" id="cartes" aria-labelledby="h-cartes">
+    <div class="wrap cartes-in">
+      <div class="reveal">
+        <span class="kicker">Nouveau · Js-Innov.IA Cartes</span>
+        <h2 id="h-cartes">Une carte de vœux qui <em>s'ouvre comme un film.</em></h2>
+        <p class="lead">Vos photos, votre message et une musique deviennent une carte animée qui s'ouvre comme une vraie carte. Vous la partagez par WhatsApp, e-mail ou Facebook, et vous recevez le lien et la vidéo par e-mail.</p>
+        <ul class="fetes" aria-label="Occasions">
+          <li>Noël</li><li>Nouvel An</li><li>Saint-Nicolas</li><li>Anniversaire</li><li>Saint-Valentin</li><li>Fête des mères</li><li>Fête des pères</li><li>Pâques</li><li>Mariage</li><li>Naissance</li><li>Félicitations</li><li>Merci</li><li>Retraite</li>
+        </ul>
+        <div class="formules">
+          <div class="glass"><b>Classique</b><strong>4,99 €</strong><span>De 3 à 15 photos en film, couverture interactive, carte manuscrite signée, lien et vidéo à télécharger.</span></div>
+          <div class="glass hl"><b>Premium</b><strong>9,99 €</strong><span>Tout le Classique, plus une couverture illustrée par IA avec vos proches, une ouverture dorée en vidéo et 3 photos transformées en mini-vidéos.</span></div>
+        </div>
+        <div class="hero-cta">
+          <a class="btn btn-gold" href="https://carte.jsinnovia.com/" rel="noopener">Créer ma carte <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <span class="mini">Neige, paillettes, confettis ou cœurs : vous choisissez l'effet.</span>
+        </div>
+      </div>
+
+      <div class="card3d reveal" aria-hidden="true">
+        <div class="card-scene" data-card>
+          <div class="card-inside">
+            <p class="ci-script">Joyeux Noël</p>
+            <p class="ci-text">Que cette année vous apporte la lumière, la douceur et tous ceux que vous aimez.</p>
+            <p class="ci-sign">Julien</p>
+          </div>
+          <div class="card-cover">
+            <div class="cc-front">
+              <img src="assets/img/logo-phenix.webp" alt="" width="120" height="126">
+              <p>Meilleurs vœux</p>
+              <small>Cartes animées par Js-Innov.IA</small>
+            </div>
+            <div class="cc-back"></div>
+          </div>
+          <span class="flake f1"></span><span class="flake f2"></span><span class="flake f3"></span><span class="flake f4"></span><span class="flake f5"></span><span class="flake f6"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIVERS -->
+  <section class="sec" id="univers" aria-labelledby="h-univers">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <span class="kicker">Ce que je crée</span>
+          <h2 id="h-univers">Cinq métiers, <span class="o">un seul</span> interlocuteur.</h2>
+        </div>
+        <p>Chaque projet commence par votre activité, pas par un modèle. Je relie ensuite les outils entre eux : le site parle à l'agent, l'agent au CRM, les vidéos à vos écrans.</p>
+      </div>
+
+      <div class="bento">
+        <article class="tile glass t-web reveal" data-tilt aria-labelledby="h-web">
+          <span class="tag gold">Création sur mesure</span>
+          <div class="ico"><svg aria-hidden="true"><use href="#i-web"/></svg></div>
+          <h3 id="h-web">Sites web &amp; automatisations</h3>
+          <p>Des sites rapides, accessibles et pensés pour transformer une visite en contact. Chatbot de qualification, CRM prospects, séquences e-mail et workflows qui suppriment vos tâches répétitives.</p>
+          <ul>
+            <li>Pack Starter : site vitrine de 3 à 5 pages, formulaire, WhatsApp, SEO de base</li>
+            <li>Pack Business : jusqu'à 8 pages, chatbot, CRM et séquences e-mail</li>
+            <li>Pack Automation : analyse de vos processus, workflows et tableau de bord</li>
+          </ul>
+          <div class="price"><b>dès 790 €</b><span>HTVA · suivi mensuel optionnel dès 79 €</span></div>
+          <a class="more" href="offres.html#web">Comparer les packs <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </article>
+
+        <article class="tile glass t-agent reveal" data-tilt aria-labelledby="h-agent">
+          <span class="tag violet">Agents IA</span>
+          <div class="ico"><svg aria-hidden="true"><use href="#i-agent"/></svg></div>
+          <h3 id="h-agent">Un agent IA sur votre site</h3>
+          <p>Comme Elynea ici, votre assistant répond à vos clients, les oriente vers la bonne offre et transmet les demandes qualifiées. Le visiteur écrit, parle ou envoie une photo : plus besoin de chercher de page en page.</p>
+          <ul>
+            <li>Réponses à partir de vos vrais services et tarifs</li>
+            <li>Prise de rendez-vous et transmission des demandes</li>
+            <li>Agents vocaux pour cabinets, assurances et commerces</li>
+          </ul>
+          <button class="more" type="button" data-open-agent style="background:none;border:0;padding:0;cursor:pointer;font:inherit">Essayer Elynea maintenant <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </article>
+
+        <article class="tile glass t-video reveal" data-tilt aria-labelledby="h-video">
+          <span class="tag magenta">Réseaux sociaux</span>
+          <div class="ico"><svg aria-hidden="true"><use href="#i-video"/></svg></div>
+          <h3 id="h-video">Studio vidéo</h3>
+          <p>Vous envoyez vos photos et vidéos. Je crée vos Reels à votre image, vous validez sur WhatsApp, je publie sur Facebook et Instagram.</p>
+          <div class="price"><b>149 €</b><span>par mois · 4 Reels · sans engagement</span></div>
+          <a class="more" href="offres.html#video">Voir les packs Reels <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </article>
+
+        <article class="tile glass t-sign reveal" data-tilt aria-labelledby="h-sign">
+          <span class="tag gold">Écrans &amp; vitrines</span>
+          <div class="ico"><svg aria-hidden="true"><use href="#i-screen"/></svg></div>
+          <h3 id="h-sign">Signelya</h3>
+          <p>Pilotez vos écrans depuis votre téléphone : médiathèque, playlists, programmation et Player hors connexion. Les Packs Créa ajoutent vos spots vidéo chaque mois.</p>
+          <div class="price"><b>69 €</b><span>par mois · logiciel d'affichage</span></div>
+          <a class="more" href="#signelya">Découvrir Signelya <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </article>
+
+        <article class="tile glass t-haino reveal" data-tilt aria-labelledby="h-haino">
+          <span class="tag cyan">Logiciel de gestion</span>
+          <div class="ico"><svg aria-hidden="true"><use href="#i-invoice"/></svg></div>
+          <h3 id="h-haino">HainoFlow</h3>
+          <p>Devis, factures, relances et suivi client pour les indépendants et PME belges.</p>
+          <div class="price"><b>19 €</b><span>par mois · formule Starter</span></div>
+          <a class="more" href="https://hainoflow.jsinnovia.com" rel="noopener">Ouvrir HainoFlow <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SIGNELYA -->
+  <section class="sec" id="signelya" aria-labelledby="h-signelya">
+    <div class="wrap showcase">
+      <div class="screen3d reveal" data-screen>
+        <div class="frame glass">
+          <img src="assets/img/signelya.webp" alt="Tableau de bord Signelya : ajout de vidéos, aperçu du player, diffusions programmées et dernières vidéos envoyées." width="1400" height="933" loading="lazy">
+          <span class="chip glass" style="left:-6%;top:14%">Écran en ligne<small>diffusion en direct</small></span>
+          <span class="chip glass" style="right:-4%;bottom:12%">Prochain spot · 16:00<small>programmé depuis le téléphone</small></span>
+        </div>
+      </div>
+      <div class="reveal">
+        <span class="kicker">Signelya · affichage dynamique</span>
+        <h2 id="h-signelya">Vos écrans prennent vie.</h2>
+        <p class="lead">Un écran en vitrine ou en salle d'attente vend pour vous, à condition d'être tenu à jour. Avec Signelya, vous changez vos messages en deux gestes, et le studio crée vos spots de 7 secondes chaque mois.</p>
+        <ul class="feat">
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Médiathèque, playlists, programmation</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Player qui fonctionne hors connexion</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Spots vidéo 1920 × 1080 créés pour vous</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Option vidéosurveillance multi-caméras</li>
+        </ul>
+        <div class="hero-cta">
+          <a class="btn btn-gold" href="offres.html#signelya">Voir les Packs Créa</a>
+          <a class="btn btn-glass" href="https://signelya.jsinnovia.com" rel="noopener">Ouvrir Signelya</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ELYNEA -->
+  <section class="sec" id="elynea" aria-labelledby="h-elynea">
+    <div class="wrap showcase rev">
+      <div class="screen3d reveal" data-screen>
+        <div class="frame glass">
+          <img src="assets/img/elynea-cockpit.webp" alt="Le cockpit JS-Innov.IA avec Elynea : priorités du jour, projets en cours, demandes clients et automatisations." width="1400" height="788" loading="lazy">
+          <span class="chip glass" style="right:-5%;top:10%">Nouvelle demande<small>transmise par Elynea</small></span>
+        </div>
+      </div>
+      <div class="reveal">
+        <span class="kicker">Elynea · agent IA</span>
+        <h2 id="h-elynea">Le visiteur parle. Elynea comprend, oriente et transmet.</h2>
+        <p class="lead">Elynea connaît mes services et mes tarifs. Elle répond à toute heure, aide à choisir la bonne formule et me transmet les demandes complètes dans mon cockpit. Je reprends ensuite la main personnellement.</p>
+        <div class="trio">
+          <div class="glass"><svg aria-hidden="true"><use href="#i-text"/></svg><b>Écrire</b><span>une question, en quelques mots</span></div>
+          <div class="glass"><svg aria-hidden="true"><use href="#i-mic"/></svg><b>Parler</b><span>dictée vocale en français</span></div>
+          <div class="glass"><svg aria-hidden="true"><use href="#i-clip"/></svg><b>Envoyer</b><span>une photo, un logo, un document</span></div>
+        </div>
+        <div class="hero-cta">
+          <button class="btn btn-gold" type="button" data-open-agent>Tester Elynea</button>
+          <a class="btn btn-glass" href="#contact">Le même agent pour mon site</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RÉALISATIONS -->
+  <section class="sec" id="realisations" aria-labelledby="h-real">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <span class="kicker">Réalisations</span>
+          <h2 id="h-real">Fait ici, <span class="o">pour d'ici.</span></h2>
+        </div>
+        <p>Des plateformes d'événements, des sites associatifs et des vidéos pour les commerces et artisans de la région. De vrais clients, de vrais projets.</p>
+      </div>
+
+      <div class="work-sites">
+        <a class="case glass c1 reveal" data-tilt href="https://www.missetmisterdour.be" rel="noopener">
+          <div class="shot"><img src="assets/img/realisations/miss-mister-dour.webp" alt="" loading="lazy" width="1200" height="675"><img class="logo" src="assets/img/realisations/logo-miss-mister-dour.webp" alt="" loading="lazy" width="64" height="64"></div>
+          <div class="meta"><small>Événement</small><h3>Miss &amp; Mister Dour</h3><p>Plateforme officielle du concours : inscriptions en ligne, galerie des candidats, votes du public et espace d'administration.</p><span class="go">missetmisterdour.be</span></div>
+        </a>
+        <a class="case glass c2 reveal" data-tilt href="https://www.synergiedour.be" rel="noopener">
+          <div class="shot"><img src="assets/img/realisations/synergie-dour.webp" alt="" loading="lazy" width="1200" height="675"><img class="logo" src="assets/img/realisations/logo-synergie-dour.webp" alt="" loading="lazy" width="64" height="64"></div>
+          <div class="meta"><small>Association</small><h3>Synergie Dour</h3><p>Plateforme des indépendants de Dour : annuaire, actualités et outils pour les commerçants.</p><span class="go">synergiedour.be</span></div>
+        </a>
+        <a class="case glass c3 reveal" data-tilt href="https://www.fashionistartdour.be" rel="noopener">
+          <div class="shot"><img src="assets/img/realisations/fashionistart-dour.webp" alt="" loading="lazy" width="1200" height="675"><img class="logo" src="assets/img/realisations/logo-fashionistart-dour.webp" alt="" loading="lazy" width="64" height="64"></div>
+          <div class="meta"><small>Événement mode</small><h3>Fashionist'ART Dour</h3><p>Site événementiel du défilé, portraits des candidats et teaser vidéo.</p><span class="go">fashionistartdour.be</span></div>
+        </a>
+        <a class="case glass c4 reveal" data-tilt href="https://www.oliviertrevis.be" rel="noopener">
+          <div class="shot"><img src="assets/img/realisations/olivier-trevis.webp" alt="" loading="lazy" width="1200" height="675"><img class="logo" src="assets/img/realisations/logo-olivier-trevis.webp" alt="" loading="lazy" width="64" height="64"></div>
+          <div class="meta"><small>Landing page</small><h3>Olivier Trevis</h3><p>Page personnelle : engagements, Tour de Dour, Miss &amp; Mister Dour et ASBL.</p><span class="go">oliviertrevis.be</span></div>
+        </a>
+      </div>
+
+      <h3 class="kicker reveal" style="margin-top:72px">Vidéos clients · présentations et écrans</h3>
+      <div class="reel" data-reel>
+        <button class="vid reveal" type="button" data-video="dc6586c6c5"><img src="assets/img/realisations/dc6586c6c5.webp" alt="" loading="lazy" width="960" height="540"><span class="play"><svg aria-hidden="true"><use href="#i-play"/></svg></span><span class="cap">Menuiserie Henry<small>Présentation client</small></span></button>
+        <button class="vid reveal" type="button" data-video="11085f6421"><img src="assets/img/realisations/11085f6421.webp" alt="" loading="lazy" width="960" height="540"><span class="play"><svg aria-hidden="true"><use href="#i-play"/></svg></span><span class="cap">SBA Chauffage<small>Montage de présentation</small></span></button>
+        <button class="vid reveal" type="button" data-video="959b6ba0c8"><img src="assets/img/realisations/959b6ba0c8.webp" alt="" loading="lazy" width="960" height="540"><span class="play"><svg aria-hidden="true"><use href="#i-play"/></svg></span><span class="cap">François Copenneaux<small>Écran Espace Premium</small></span></button>
+        <button class="vid reveal" type="button" data-video="f079526e02"><img src="assets/img/realisations/f079526e02.webp" alt="" loading="lazy" width="960" height="540"><span class="play"><svg aria-hidden="true"><use href="#i-play"/></svg></span><span class="cap">Rougraff<small>Écran Espace</small></span></button>
+        <button class="vid reveal" type="button" data-video="0bd3b42d6f"><img src="assets/img/realisations/0bd3b42d6f.webp" alt="" loading="lazy" width="960" height="540"><span class="play"><svg aria-hidden="true"><use href="#i-play"/></svg></span><span class="cap">Publi Design<small>Écran Espace C</small></span></button>
+        <button class="vid reveal" type="button" data-video="1b7eed25a8"><img src="assets/img/realisations/1b7eed25a8.webp" alt="" loading="lazy" width="960" height="540"><span class="play"><svg aria-hidden="true"><use href="#i-play"/></svg></span><span class="cap">Vanden Borre Dour<small>Écran Espace</small></span></button>
+        <button class="vid reveal" type="button" data-video="7964a15b8e"><img src="assets/img/realisations/7964a15b8e.webp" alt="" loading="lazy" width="960" height="540"><span class="play"><svg aria-hidden="true"><use href="#i-play"/></svg></span><span class="cap">David Mirulla<small>Présentation client</small></span></button>
+        <button class="vid reveal" type="button" data-video="74bc2bb8fe"><img src="assets/img/realisations/74bc2bb8fe.webp" alt="" loading="lazy" width="960" height="540"><span class="play"><svg aria-hidden="true"><use href="#i-play"/></svg></span><span class="cap">Belfius<small>Proposition visuelle</small></span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MÉTHODE -->
+  <section class="sec" id="methode" aria-labelledby="h-methode">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <span class="kicker">Méthode</span>
+          <h2 id="h-methode">L'IA accélère. <span class="o">L'humain signe.</span></h2>
+        </div>
+        <p>Pas de plateforme anonyme : vous avez un interlocuteur, un numéro, et quelqu'un qui connaît votre commerce.</p>
+      </div>
+      <ol class="steps" style="list-style:none;margin:0;padding:0">
+        <li class="step glass reveal"><b aria-hidden="true">01</b><h3>On se parle</h3><p>Un échange, en direct ou avec Elynea, pour comprendre votre activité, vos clients et vos objectifs.</p></li>
+        <li class="step glass reveal"><b aria-hidden="true">02</b><h3>Je conçois</h3><p>L'IA accélère la création ; je soigne le design, les textes et chaque détail à votre image.</p></li>
+        <li class="step glass reveal"><b aria-hidden="true">03</b><h3>Vous validez</h3><p>Vous recevez un aperçu, souvent par WhatsApp. Rien n'est publié sans votre accord.</p></li>
+        <li class="step glass hl reveal"><b aria-hidden="true">04</b><h3>Je prends la main</h3><p>Une modification, une nouvelle page, une idée ? Un message suffit, je m'en occupe.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- LOCAL -->
+  <section class="sec" aria-labelledby="h-local">
+    <div class="wrap local">
+      <div class="reveal">
+        <span class="kicker" id="h-local">Ancré dans le Hainaut</span>
+        <blockquote style="margin-top:20px">
+          <p>« Des technologies avancées, une exécution intelligente, et toujours <em>la touche humaine</em>. »</p>
+        </blockquote>
+        <div class="who"><img src="assets/img/logo-phenix.webp" alt="" width="56" height="58" loading="lazy"><span><strong style="color:#fff">Julien P@gin</strong><br>Fondateur de JS-Innov.IA, Dour</span></div>
+      </div>
+      <div class="facts">
+        <div class="glass reveal"><b>Dour · Mons · Hainaut</b><span>Rendez-vous sur place chez vous, ou à distance.</span></div>
+        <div class="glass reveal"><b>Réponse personnelle</b><span>Chaque demande transmise par Elynea est relue par moi.</span></div>
+        <div class="glass reveal"><b>Prix clairs</b><span>Tarifs publiés, HTVA, mensuel sans engagement quand c'est possible.</span></div>
+        <div class="glass reveal"><b>Vous restez propriétaire</b><span>Vos contenus, vos vidéos et votre nom de domaine vous appartiennent.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="sec" id="contact" aria-labelledby="h-contact">
+    <div class="wrap contact">
+      <div class="reveal">
+        <span class="kicker">Contact</span>
+        <h2 id="h-contact">Parlons de votre projet.</h2>
+        <p style="color:var(--muted)">Décrivez votre besoin en deux minutes. Je vous réponds personnellement.</p>
+        <div class="lines">
+          <a class="glass" href="https://wa.me/32494119090" rel="noopener"><svg aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp · +32 494 11 90 90</a>
+          <a class="glass" href="tel:+32494119090"><svg aria-hidden="true"><use href="#i-phone"/></svg>Appeler · 0494 11 90 90</a>
+          <a class="glass" href="mailto:info@jsinnovia.store"><svg aria-hidden="true"><use href="#i-mail"/></svg>info@jsinnovia.store</a>
+          <span class="glass" style="display:flex;align-items:center;gap:14px;min-height:52px;padding:10px 18px;border-radius:16px"><svg aria-hidden="true" style="width:22px;height:22px;color:var(--gold-hi)"><use href="#i-pin"/></svg>Dour, Hainaut, Belgique</span>
+        </div>
+      </div>
+
+      <form class="lead glass reveal" id="lead-form" novalidate
+            toolname="demander_devis_jsinnovia"
+            tooldescription="Envoie une demande de devis ou de contact à JS-Innov.IA (sites web, agents IA, vidéos, écrans Signelya, facturation HainoFlow). Le consentement doit être donné par la personne.">
+        <div class="field"><label for="f-first">Prénom</label><input id="f-first" name="firstName" autocomplete="given-name" required></div>
+        <div class="field"><label for="f-last">Nom</label><input id="f-last" name="lastName" autocomplete="family-name"></div>
+        <div class="field"><label for="f-email">E-mail <span aria-hidden="true">*</span></label><input id="f-email" name="email" type="email" autocomplete="email" required aria-required="true"></div>
+        <div class="field"><label for="f-phone">Téléphone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel"></div>
+        <div class="field"><label for="f-company">Entreprise</label><input id="f-company" name="company" autocomplete="organization"></div>
+        <div class="field"><label for="f-need">Votre besoin</label>
+          <select id="f-need" name="need">
+            <option>Site web</option><option>Agent IA</option><option>Automatisation</option><option>Vidéos réseaux sociaux</option><option>Écrans Signelya</option><option>Facturation HainoFlow</option><option>Modification de mon site</option><option>Autre</option>
+          </select></div>
+        <div class="field full"><label for="f-msg">Votre message</label><textarea id="f-msg" name="message"></textarea></div>
+        <label class="consent"><input type="checkbox" name="consentRgpd" required aria-required="true"><span>J'accepte que JS-Innov.IA utilise les données transmises pour répondre à ma demande et me recontacter. Je peux retirer mon consentement à tout moment. <a href="/saas-confidentialite">Politique de confidentialité</a></span></label>
+        <div style="grid-column:1/-1"><button class="btn btn-gold" type="submit">Envoyer ma demande <svg aria-hidden="true"><use href="#i-send"/></svg></button></div>
+        <p class="form-msg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="brand" href="./"><img src="assets/img/logo-phenix.webp" alt="" width="40" height="42" loading="lazy"><span>JS-Innov.IA</span></a>
+        <p class="slogan">Automatisation intelligente, amplifiée par l'humain. Développement web · IA · contenu digital.</p>
+      </div>
+      <div><h2>Créations</h2><ul><li><a href="offres.html#web">Sites &amp; automatisations</a></li><li><a href="#elynea">Agents IA</a></li><li><a href="offres.html#video">Studio vidéo</a></li><li><a href="https://carte.jsinnovia.com/" rel="noopener">Cartes animées</a></li></ul></div>
+      <div><h2>Logiciels</h2><ul><li><a href="https://signelya.jsinnovia.com" rel="noopener">Signelya</a></li><li><a href="https://hainoflow.jsinnovia.com" rel="noopener">HainoFlow</a></li><li><a href="offres.html">Tous les tarifs</a></li></ul></div>
+      <div><h2>Infos</h2><ul><li><a href="#contact">Contact</a></li><li><a href="accessibilite.html">Accessibilité</a></li><li><a href="/saas-confidentialite">Confidentialité</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© <span data-year>2026</span> JS-Innov.IA · Julien Pagin · Dour, Belgique</span><span>Prix affichés HTVA</span></div>
+  </div>
+</footer>
+
+<!-- Agent Elynea -->
+<button class="agent-fab glass" type="button" data-open-agent aria-controls="agent" aria-expanded="false">
+  <span class="pulse" aria-hidden="true"></span>
+  <img src="assets/img/logo-phenix.webp" alt="" width="44" height="46">
+  <span>Parler à Elynea</span>
+</button>
+
+<section class="agent glass" id="agent" role="dialog" aria-modal="false" aria-labelledby="agent-title" hidden>
+  <header>
+    <img src="assets/img/logo-phenix.webp" alt="" width="40" height="42">
+    <div><strong id="agent-title">Elynea</strong><small>Assistante IA de JS-Innov.IA</small></div>
+    <button class="icon-btn" type="button" data-speak aria-pressed="false" title="Lire les réponses à voix haute"><svg aria-hidden="true"><use href="#i-sound"/></svg><span class="sr-only">Lire les réponses à voix haute</span></button>
+    <button class="icon-btn" type="button" data-close-agent title="Fermer"><svg aria-hidden="true"><use href="#i-close"/></svg><span class="sr-only">Fermer Elynea</span></button>
+  </header>
+  <div class="log" data-log role="log" aria-live="polite" aria-relevant="additions"></div>
+  <div class="chips" data-chips aria-label="Suggestions"></div>
+  <p class="agent-note">Elynea est une IA : ses réponses sont relues par Julien avant tout engagement.</p>
+  <form class="composer" data-composer>
+    <div class="attach" data-attach hidden><img data-attach-img alt="" hidden><span data-attach-name></span><button class="icon-btn" type="button" data-attach-clear><svg aria-hidden="true"><use href="#i-close"/></svg><span class="sr-only">Retirer le fichier</span></button></div>
+    <div class="bar">
+      <input type="file" data-file accept="image/*,.pdf,.txt,.doc,.docx" hidden>
+      <button class="icon-btn" type="button" data-pick-file title="Envoyer un fichier"><svg aria-hidden="true"><use href="#i-clip"/></svg><span class="sr-only">Envoyer un fichier</span></button>
+      <label class="sr-only" for="agent-input">Votre message à Elynea</label>
+      <textarea id="agent-input" rows="1" data-input placeholder="Écrivez votre question…"></textarea>
+      <button class="icon-btn mic" type="button" data-mic aria-pressed="false" title="Dicter"><svg aria-hidden="true"><use href="#i-mic"/></svg><span class="sr-only">Dicter votre message</span></button>
+      <button class="icon-btn send" type="submit" title="Envoyer"><svg aria-hidden="true"><use href="#i-send"/></svg><span class="sr-only">Envoyer</span></button>
+    </div>
+  </form>
+</section>
+
+<dialog class="player" id="player" aria-labelledby="player-title">
+  <header><strong id="player-title">Vidéo</strong><button class="icon-btn" type="button" data-close-player><svg aria-hidden="true"><use href="#i-close"/></svg><span class="sr-only">Fermer la vidéo</span></button></header>
+  <video controls playsinline preload="none"></video>
+</dialog>
+
+<script src="assets/js/offres-data.js?v=20261129" defer></script>
+<script src="assets/js/site.js?v=20261129" defer></script>
+</body>
+</html>

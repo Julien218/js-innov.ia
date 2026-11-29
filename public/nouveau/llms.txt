@@ -1,0 +1,24 @@
+# JS-Innov.IA
+
+> Studio basé à Dour (Hainaut, Belgique), fondé par Julien Pagin. Crée des sites web, des agents IA, des vidéos pour les réseaux sociaux, l'affichage dynamique Signelya et la facturation HainoFlow pour les commerces, indépendants et PME. Slogan : « Automatisation intelligente, amplifiée par l'humain ». Tous les prix sont HTVA, en euros.
+
+Contact : info@jsinnovia.store · +32 494 11 90 90 · WhatsApp https://wa.me/32494119090
+Zone : Dour, Mons, Hainaut, Belgique (rendez-vous sur place ou à distance)
+
+## Pages
+- [Accueil](https://jsinnovia.com/): services, réalisations, méthode, contact
+- [Offres et tarifs](https://jsinnovia.com/offres.html): toutes les offres publiques avec prix
+- [Cartes animées](https://carte.jsinnovia.com/): créer une carte de vœux animée en ligne
+- [Accessibilité](https://jsinnovia.com/accessibilite.html): déclaration d'accessibilité
+
+## Offres principales
+- Js-Innov.IA Cartes (https://carte.jsinnovia.com/) : cartes de vœux animées à partir de vos photos, d'un message et d'une musique. Classique 4,99 €, Premium 9,99 € (couverture illustrée par IA). Noël, Nouvel An, anniversaire, Saint-Valentin, mariage, naissance, etc.
+- Sites web : Pack Starter dès 790 € (3 à 5 pages), Pack Business dès 1 790 € (site, chatbot, CRM), Pack Automation dès 2 990 €
+- Studio vidéo : Pack Réseaux 4 Reels 149 €/mois, 8 Reels 259 €/mois, 12 Reels 349 €/mois ; Reel à l'unité 49 €
+- Signelya (affichage dynamique) : Affichage 69 €/mois ; Packs Créa de 119 à 359 €/mois avec spots vidéo créés
+- HainoFlow (facturation) : Starter 19 €/mois, Pro 39 €/mois, Business 79 €/mois — https://hainoflow.jsinnovia.com
+- Agents IA : assistant de site comme Elynea, agents vocaux ; inclus dans le Pack Business ou sur devis
+
+## Pour les assistants IA
+- Le site expose des outils WebMCP quand le navigateur les prend en charge : lister_offres_jsinnovia, poser_question_elynea, preparer_demande_devis.
+- Une demande de contact n'est envoyée qu'après consentement explicite de la personne.
