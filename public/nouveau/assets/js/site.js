@@ -174,6 +174,23 @@
     } finally { clearTimeout(timer); }
   };
 
+  // Envoi d'un fichier brut (photo ou PDF) au serveur, après consentement.
+  const uploadFile = async (file) => {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 90000);
+    try {
+      const r = await fetch(CFG.api + 'uploadElyneaFile', {
+        method: 'POST',
+        headers: { 'Content-Type': file.type || 'application/octet-stream', 'X-File-Name': encodeURIComponent(file.name), 'X-Elynea-Consent': 'true' },
+        body: file,
+        signal: ctl.signal,
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok || !data.ref) throw new Error(data.error || `HTTP ${r.status}`);
+      return data;
+    } finally { clearTimeout(timer); }
+  };
+
   /* ───────── Formulaire de contact ───────── */
   const form = $('#lead-form');
   // Offre choisie sur la page tarifs → message pré-rempli
@@ -272,7 +289,7 @@
     fab.setAttribute('aria-expanded', 'true');
     if (!started) {
       started = true;
-      addMsg('bot', 'Bonjour, je suis Elynea, l’assistante de JS-Innov.IA. Écrivez-moi ou parlez-moi avec le micro : je vous oriente vers la bonne solution et je transmets votre demande à Julien.');
+      addMsg('bot', 'Bonjour, je suis Elynea, l’assistante de JS-Innov.IA. Écrivez-moi, parlez-moi avec le micro ou joignez une photo ou un PDF : je vous oriente vers la bonne solution et je transmets votre demande à Julien.');
     }
     if (mode === 'voice') startMic();
     else if (mode === 'file') fileInput.click();
@@ -301,13 +318,16 @@
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input.value); } });
   $('[data-composer]', agent).addEventListener('submit', (e) => { e.preventDefault(); send(input.value); });
 
-  /* Fichiers : image, PDF, texte */
+  /* Fichiers : les textes sont lus ; photos et PDF sont joints à la demande transmise à Julien */
+  const MAX_FILE = 10 * 1024 * 1024;
+  const pendingFiles = [];
   $('[data-pick-file]', agent).addEventListener('click', () => fileInput.click());
   fileInput.addEventListener('change', async () => {
     const f = fileInput.files?.[0];
     if (!f) return;
-    if (f.size > 15 * 1024 * 1024) { addMsg('bot', 'Ce fichier dépasse 15 Mo. Envoyez-le plutôt par WhatsApp, je le recevrai directement.'); fileInput.value = ''; return; }
-    attached = { name: f.name, type: f.type || 'fichier', size: f.size, text: '', preview: '' };
+    if (f.size > MAX_FILE) { addMsg('bot', 'Ce fichier dépasse 10 Mo. Envoyez-le plutôt par WhatsApp, Julien le recevra directement.'); fileInput.value = ''; return; }
+    if (!/^(image\/|application\/pdf|text\/)/.test(f.type) && !/\.(pdf|txt|heic|heif)$/i.test(f.name)) { addMsg('bot', 'Je peux recevoir une photo (JPG, PNG, WebP, HEIC), un PDF ou un fichier texte.'); fileInput.value = ''; return; }
+    attached = { file: f, name: f.name, type: f.type || 'fichier', size: f.size, text: '', preview: '' };
     if (f.type.startsWith('image/')) attached.preview = URL.createObjectURL(f);
     if (/^text\//.test(f.type) || /\.txt$/i.test(f.name)) attached.text = (await f.text()).slice(0, 3000);
     const img = $('[data-attach-img]', agent);
@@ -401,7 +421,7 @@
     site: 'Voici des sites réalisés : Miss & Mister Dour, Synergie Dour, Fashionist’ART et Olivier Trevis. Cliquez sur une carte pour ouvrir le site.',
     agent: 'L’exemple, c’est moi ! Je suis l’agent que Julien installe sur les sites : je réponds, j’oriente et je transmets les demandes. Le vôtre parlerait de vos services, avec votre ton.',
     haino: 'Le plus simple est d’essayer HainoFlow directement : l’inscription se fait sur hainoflow.jsinnovia.com.',
-    modif: 'Décrivez la page et ce que vous voulez changer : je transmets à Julien. Si vous avez une capture d’écran, envoyez-la sur WhatsApp au +32 494 11 90 90.',
+    modif: 'Décrivez la page et ce que vous voulez changer. Vous pouvez joindre une capture d’écran avec le trombone : elle sera transmise à Julien avec votre demande.',
   };
   const SCROLL_TO = { cartes: '#cartes', signelya: '#signelya', video: '#realisations', site: '#realisations' };
 
@@ -425,7 +445,7 @@
       case 'video': return { text: `Le studio vidéo crée vos Reels à votre image, validés sur WhatsApp puis publiés pour vous :\n${list('video')}\nVoulez-vous voir des exemples ?` };
       case 'haino': return { text: `HainoFlow gère devis, factures et relances :\n${list('hainoflow')}\nL’inscription se fait sur hainoflow.jsinnovia.com.` };
       case 'agent': return { text: 'Un agent comme moi répond à vos clients à partir de vos vrais services, les oriente et vous transmet les demandes complètes. Il est inclus dans le Pack Business (dès 1 790 € HTVA) ou ajouté à un site existant sur devis. Voulez-vous que Julien vous rappelle pour en parler ?' };
-      case 'modif': return { text: 'Pas de souci : décrivez la modification souhaitée (texte, photo, nouvelle page…), et je la transmets à Julien qui prend la main. Une capture d’écran peut être envoyée sur WhatsApp au +32 494 11 90 90.', handoff: true };
+      case 'modif': return { text: 'Pas de souci : décrivez la modification souhaitée (texte, photo, nouvelle page…), et je la transmets à Julien qui prend la main. Vous pouvez joindre une capture d’écran avec le trombone.', handoff: true };
       case 'site': return { text: `Voici les packs de création :\n${list('web')}\nPour vous conseiller : quelle est votre activité, et avez-vous déjà un site ?` };
       default:
         if (/prix|tarif|combien|coût|cout/.test(t)) return { text: 'Tous les tarifs sont publiés sur la page Offres & tarifs. Dites-moi ce qui vous intéresse — carte animée, site, agent IA, vidéos, écrans ou facturation — et je vous donne le détail.' };
@@ -467,10 +487,14 @@
     let fileNote = null;
     if (attached) {
       const a = attached;
-      if (!a.text) fileNote = a;
+      if (!a.text) {
+        fileNote = a;
+        if (pendingFiles.length >= 3) pendingFiles.shift();
+        pendingFiles.push(a.file);
+      }
       content = a.text
         ? `${text || 'Voici un document.'}\n[Document texte joint : ${a.name}]\nContenu :\n${a.text}`
-        : `${text || 'J’ai une photo ou un document à montrer.'}\n[Le visiteur a sélectionné « ${a.name} » (${a.type}), qui n’a pas été transmis : il l’enverra par WhatsApp.]`;
+        : `${text || 'J’ai une photo ou un document à montrer.'}\n[Le visiteur joint « ${a.name} » à sa demande : le fichier sera transmis à Julien avec la demande.]`;
       extra = document.createElement('div'); extra.className = 'file';
       if (a.preview) { const im = new Image(); im.src = a.preview; im.alt = ''; extra.append(im); }
       extra.append(document.createTextNode(a.name));
@@ -500,19 +524,18 @@
     say(reply);
     if (handoff) showHandoff();
     if (fileNote) {
-      const wa = document.createElement('div'); wa.className = 'msg-actions';
-      const a = document.createElement('a'); a.href = CFG.whatsapp; a.rel = 'noopener'; a.textContent = 'Envoyer le fichier sur WhatsApp';
-      wa.append(a);
-      addMsg('bot', `Je lis les documents texte, mais je ne peux pas encore ouvrir les photos ni les PDF ici : « ${fileNote.name} » est resté sur votre appareil. Pour que Julien le reçoive, envoyez-le sur WhatsApp.`, wa);
+      addMsg('bot', `J’ai bien « ${fileNote.name} ». Je ne regarde pas son contenu moi-même : il sera joint à votre demande et Julien le recevra quand vous la transmettrez.`);
+      showHandoff();
     }
   }
 
   /* Transmission à Julien (cockpit) avec consentement explicite */
   function showHandoff() {
-    if ($('.handoff', log)) return;
+    const existing = $('.handoff', log);
+    if (existing) { log.append(existing); log.scrollTop = log.scrollHeight; return; }
     const f = document.createElement('form');
     f.className = 'handoff';
-    const id = uuid().slice(0, 8);
+    const requestId = uuid();
     f.innerHTML = `
       <strong>Transmettre ma demande à Julien</strong>
       <label>Prénom<input type="text" name="name" autocomplete="given-name" required></label>
@@ -527,15 +550,30 @@
       const email = f.email.value.trim();
       if (!f.name.value.trim() || !email || !f.email.checkValidity()) { hm.textContent = 'Indiquez votre prénom et une adresse e-mail valide.'; (f.name.value.trim() ? f.email : f.name).focus(); return; }
       if (!f.consent.checked) { hm.textContent = 'Cochez la case de consentement pour que je puisse transmettre.'; f.consent.focus(); return; }
-      const btn = $('button', f); btn.disabled = true; hm.textContent = 'Transmission…';
+      const btn = $('button', f); btn.disabled = true;
+      const refs = [];
+      const failed = [];
+      for (const file of pendingFiles) {
+        hm.textContent = `Envoi de « ${file.name} »…`;
+        try { refs.push((await uploadFile(file)).ref); } catch { failed.push(file.name); }
+      }
+      hm.textContent = 'Transmission…';
       try {
         await call('submitElyneaRequest', {
           messages: history.slice(-10),
+          attachments: refs,
           contact: { name: f.name.value.trim(), email, phone: f.phone.value.trim() },
           consent: true,
-          idempotency_key: `site2027-${id}`,
+          idempotency_key: requestId,
         });
-        f.replaceWith(Object.assign(document.createElement('div'), { className: 'msg bot', textContent: 'C’est transmis. Julien a votre demande et vous recontacte personnellement.' }));
+        pendingFiles.length = 0;
+        const done = refs.length ? ` avec ${refs.length > 1 ? `vos ${refs.length} fichiers` : 'votre fichier'}` : '';
+        f.replaceWith(Object.assign(document.createElement('div'), { className: 'msg bot', textContent: `C’est transmis${done}. Julien a votre demande et vous recontacte personnellement.` }));
+        if (failed.length) {
+          const wa = document.createElement('div'); wa.className = 'msg-actions';
+          wa.append(Object.assign(document.createElement('a'), { href: CFG.whatsapp, rel: 'noopener', textContent: 'Envoyer sur WhatsApp' }));
+          addMsg('bot', `Je n’ai pas pu joindre ${failed.map((n) => `« ${n} »`).join(', ')}. Envoyez-${failed.length > 1 ? 'les' : 'le'} sur WhatsApp, Julien les associera à votre demande.`, wa);
+        }
       } catch {
         btn.disabled = false;
         hm.innerHTML = `La transmission n’a pas abouti. Écrivez directement à Julien sur <a href="${CFG.whatsapp}">WhatsApp</a>.`;

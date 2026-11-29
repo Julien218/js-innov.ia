@@ -5,6 +5,7 @@ import { extname, join, normalize } from 'node:path';
 import { auditSeo, SeoAuditError } from './server-seo-audit.mjs';
 import { createCheckoutSession, getCheckoutSummary, handleStripeWebhook, shopStatus, ShopError } from './server-shop.mjs';
 import { PRIVACY_CONSENT_TEXT, PRIVACY_NOTICE_VERSION, PRIVACY_POLICY_PATH, purposeForSource } from './privacy-consent.mjs';
+import { MAX_FILES_PER_REQUEST, attachmentsMessage, createDropboxStore, readBuffer, safeFileName, signFileRef, sniffType, verifyFileRef } from './server-elynea-files.mjs';
 
 const dist = join(process.cwd(), 'dist');
 const port = Number.parseInt(process.env.PORT || '8080', 10);
@@ -15,6 +16,7 @@ const elyneaSiteKey = process.env.ELYNEA_SITE_KEY || '';
 const governanceConsentUrl = (process.env.GOVERNANCE_CONSENT_URL || elyneaUrl.replace(/\/api\/public\/elynea\/chat\/?$/, '/api/governance/public-consents')).trim();
 const playerDownloadUrl = (process.env.PIXELIUM_PLAYER_DOWNLOAD_URL || 'https://olivier-signage-cockpit-production.up.railway.app/api/player-download/latest').trim();
 const agentKey = process.env.AGENT_API_KEY || process.env.JSINNOVIA_AGENT_KEY || '';
+const elyneaFiles = createDropboxStore();
 const rateLimits = new Map();
 const MAX_RATE_LIMIT_CLIENTS = 5_000;
 const AGENT_TIMEOUT_MS = 20_000;
@@ -120,6 +122,14 @@ const proxyAgent = async (request, response, path, suppliedBody) => {
 };
 
 const withoutPrivacyProof = ({ privacyConsent: _privacyConsent, ...payload }) => payload;
+
+// Ajoute les pièces jointes vérifiées (références signées par ce serveur) à l'historique transmis.
+const withAttachments = (body) => {
+  const messages = Array.isArray(body.messages) ? body.messages.slice(-10) : [];
+  const refs = (Array.isArray(body.attachments) ? body.attachments.slice(0, MAX_FILES_PER_REQUEST) : [])
+    .map((token) => verifyFileRef(token, elyneaSiteKey)).filter(Boolean);
+  return refs.length ? [...messages.slice(-9), attachmentsMessage(refs)] : messages;
+};
 
 const recordPrivacyConsent = async (body, request) => {
   const consentGiven = body?.consentRgpd === true || body?.consent === true;
@@ -307,6 +317,27 @@ createServer(async (request, response) => {
         return await proxyAgent(request, response, `/data/${upstreamSuffix}${url.search}`, body);
       }
       if (request.method !== 'POST') { response.setHeader('Allow', 'POST'); return json(response, 405, { error: 'Méthode non autorisée' }); }
+      if (pathname === '/api/platform/functions/uploadElyneaFile') {
+        // Fichier brut (pas de JSON) : photo ou PDF joint à une demande transmise à Julien.
+        if (!allow(request, 'elynea-files', 12, 10 * 60_000)) return json(response, 429, { error: 'Trop de fichiers envoyés. Réessayez dans quelques minutes.' });
+        if (request.headers['x-elynea-consent'] !== 'true') return json(response, 400, { error: 'Votre accord est requis avant l’envoi d’un fichier.' });
+        if (!elyneaFiles.configured || !elyneaSiteKey || elyneaSiteKey.length < 32) {
+          console.error('[elynea-files] Dropbox or ELYNEA_SITE_KEY is not configured');
+          return json(response, 503, { error: 'L’envoi de fichiers n’est pas disponible pour le moment.' });
+        }
+        const buffer = await readBuffer(request);
+        const type = sniffType(buffer);
+        if (!type) return json(response, 415, { error: 'Formats acceptés : photo (JPG, PNG, WebP, GIF, HEIC) ou PDF.' });
+        const name = safeFileName(request.headers['x-file-name'], type);
+        try {
+          const path = await elyneaFiles.save({ buffer, name });
+          const ref = { path, name, type, size: buffer.length, storedAt: new Date().toISOString() };
+          return json(response, 201, { ref: signFileRef(ref, elyneaSiteKey), name, size: buffer.length });
+        } catch (error) {
+          console.error('[elynea-files] upload failed:', error.message);
+          return json(response, 502, { error: 'Le fichier n’a pas pu être enregistré. Merci de réessayer.' });
+        }
+      }
       const body = await readJson(request);
       if (pathname === '/api/platform/functions/realtimeCall') {
         const sdp = String(body.sdp || '');
@@ -369,7 +400,7 @@ createServer(async (request, response) => {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'x-elynea-site-key': elyneaSiteKey },
             body: JSON.stringify({
-              messages: Array.isArray(body.messages) ? body.messages.slice(-10) : [],
+              messages: withAttachments(body),
               contact: body.contact || {},
               consent: body.consent === true,
               idempotency_key: String(body.idempotency_key || ''),
