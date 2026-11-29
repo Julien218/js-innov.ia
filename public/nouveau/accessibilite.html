@@ -19,7 +19,7 @@
 <meta property="og:image" content="https://jsinnovia.com/assets/img/og-logo.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="assets/fonts/cinzel-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=20261129b">
+<link rel="stylesheet" href="assets/css/site.css?v=20261129c">
 
 <!-- Données structurées : lisibles par les moteurs et les agents IA -->
 
@@ -115,7 +115,7 @@
           <li>Cibles tactiles d’au moins 44 × 44 pixels.</li>
           <li>Effets 3D, parallaxe et animations désactivés si votre système demande de réduire les animations.</li>
           <li>Formulaires avec étiquettes visibles, messages d’erreur annoncés et consentement explicite.</li>
-          <li>Assistante Elynea utilisable par écrit ou à la voix ; ses réponses sont annoncées aux lecteurs d’écran et peuvent être lues à voix haute.</li>
+          <li>Assistante Elynea utilisable par écrit, à la voix ou avec une pièce jointe ; ses réponses sont annoncées aux lecteurs d’écran et peuvent être lues à voix haute.</li>
         </ul>
         <h2 style="font:700 24px var(--display);color:var(--gold-hi)">Limites connues</h2>
         <p>Certaines vidéos de réalisations ne disposent pas encore de sous-titres. Ils sont en cours d’ajout. En attendant, nous fournissons une description du contenu sur simple demande.</p>
@@ -162,7 +162,7 @@
   <form class="composer" data-composer>
     <div class="attach" data-attach hidden><img data-attach-img alt="" hidden><span data-attach-name></span><button class="icon-btn" type="button" data-attach-clear><svg aria-hidden="true"><use href="#i-close"/></svg><span class="sr-only">Retirer le fichier</span></button></div>
     <div class="bar">
-      <input type="file" data-file accept="image/*,.pdf,.txt,.doc,.docx" hidden>
+      <input type="file" data-file accept="image/*,.heic,.heif,.pdf,.txt" hidden>
       <button class="icon-btn" type="button" data-pick-file title="Envoyer un fichier"><svg aria-hidden="true"><use href="#i-clip"/></svg><span class="sr-only">Envoyer un fichier</span></button>
       <label class="sr-only" for="agent-input">Votre message à Elynea</label>
       <textarea id="agent-input" rows="1" data-input placeholder="Écrivez votre question…"></textarea>
@@ -177,7 +177,7 @@
   <video controls playsinline preload="none"></video>
 </dialog>
 
-<script src="assets/js/offres-data.js?v=20261129b" defer></script>
-<script src="assets/js/site.js?v=20261129b" defer></script>
+<script src="assets/js/offres-data.js?v=20261129c" defer></script>
+<script src="assets/js/site.js?v=20261129c" defer></script>
 </body>
 </html>
