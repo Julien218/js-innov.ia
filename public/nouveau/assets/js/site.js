@@ -272,7 +272,7 @@
     fab.setAttribute('aria-expanded', 'true');
     if (!started) {
       started = true;
-      addMsg('bot', 'Bonjour, je suis Elynea, l’assistante de JS-Innov.IA. Écrivez-moi, parlez-moi avec le micro ou envoyez-moi une photo ou un document : je vous oriente vers la bonne solution et je transmets votre demande à Julien.');
+      addMsg('bot', 'Bonjour, je suis Elynea, l’assistante de JS-Innov.IA. Écrivez-moi ou parlez-moi avec le micro : je vous oriente vers la bonne solution et je transmets votre demande à Julien.');
     }
     if (mode === 'voice') startMic();
     else if (mode === 'file') fileInput.click();
@@ -401,7 +401,7 @@
     site: 'Voici des sites réalisés : Miss & Mister Dour, Synergie Dour, Fashionist’ART et Olivier Trevis. Cliquez sur une carte pour ouvrir le site.',
     agent: 'L’exemple, c’est moi ! Je suis l’agent que Julien installe sur les sites : je réponds, j’oriente et je transmets les demandes. Le vôtre parlerait de vos services, avec votre ton.',
     haino: 'Le plus simple est d’essayer HainoFlow directement : l’inscription se fait sur hainoflow.jsinnovia.com.',
-    modif: 'Envoyez-moi une capture d’écran de la page avec le trombone et décrivez ce que vous voulez changer : je transmets à Julien.',
+    modif: 'Décrivez la page et ce que vous voulez changer : je transmets à Julien. Si vous avez une capture d’écran, envoyez-la sur WhatsApp au +32 494 11 90 90.',
   };
   const SCROLL_TO = { cartes: '#cartes', signelya: '#signelya', video: '#realisations', site: '#realisations' };
 
@@ -425,7 +425,7 @@
       case 'video': return { text: `Le studio vidéo crée vos Reels à votre image, validés sur WhatsApp puis publiés pour vous :\n${list('video')}\nVoulez-vous voir des exemples ?` };
       case 'haino': return { text: `HainoFlow gère devis, factures et relances :\n${list('hainoflow')}\nL’inscription se fait sur hainoflow.jsinnovia.com.` };
       case 'agent': return { text: 'Un agent comme moi répond à vos clients à partir de vos vrais services, les oriente et vous transmet les demandes complètes. Il est inclus dans le Pack Business (dès 1 790 € HTVA) ou ajouté à un site existant sur devis. Voulez-vous que Julien vous rappelle pour en parler ?' };
-      case 'modif': return { text: 'Pas de souci : décrivez la modification souhaitée (texte, photo, nouvelle page…), et je la transmets à Julien qui prend la main. Vous pouvez aussi m’envoyer une capture d’écran avec le trombone.', handoff: true };
+      case 'modif': return { text: 'Pas de souci : décrivez la modification souhaitée (texte, photo, nouvelle page…), et je la transmets à Julien qui prend la main. Une capture d’écran peut être envoyée sur WhatsApp au +32 494 11 90 90.', handoff: true };
       case 'site': return { text: `Voici les packs de création :\n${list('web')}\nPour vous conseiller : quelle est votre activité, et avez-vous déjà un site ?` };
       default:
         if (/prix|tarif|combien|coût|cout/.test(t)) return { text: 'Tous les tarifs sont publiés sur la page Offres & tarifs. Dites-moi ce qui vous intéresse — carte animée, site, agent IA, vidéos, écrans ou facturation — et je vous donne le détail.' };
@@ -464,15 +464,19 @@
     stopMic();
     let content = text;
     let extra = null;
+    let fileNote = null;
     if (attached) {
       const a = attached;
-      content = `${text || 'Voici un fichier.'}\n[Fichier joint : ${a.name}, ${a.type}, ${Math.round(a.size / 1024)} Ko]${a.text ? `\nContenu :\n${a.text}` : ''}`;
+      if (!a.text) fileNote = a;
+      content = a.text
+        ? `${text || 'Voici un document.'}\n[Document texte joint : ${a.name}]\nContenu :\n${a.text}`
+        : `${text || 'J’ai une photo ou un document à montrer.'}\n[Le visiteur a sélectionné « ${a.name} » (${a.type}), qui n’a pas été transmis : il l’enverra par WhatsApp.]`;
       extra = document.createElement('div'); extra.className = 'file';
       if (a.preview) { const im = new Image(); im.src = a.preview; im.alt = ''; extra.append(im); }
       extra.append(document.createTextNode(a.name));
       attached = null; fileInput.value = ''; attachBox.hidden = true;
     }
-    addMsg('me', text || 'Fichier envoyé', extra);
+    addMsg('me', text || 'Fichier joint', extra);
     history.push({ role: 'user', content: content.slice(0, 1000) });
     input.value = ''; input.style.height = 'auto';
     const dots = typing();
@@ -495,6 +499,12 @@
     history.push({ role: 'assistant', content: String(reply).slice(0, 1000) });
     say(reply);
     if (handoff) showHandoff();
+    if (fileNote) {
+      const wa = document.createElement('div'); wa.className = 'msg-actions';
+      const a = document.createElement('a'); a.href = CFG.whatsapp; a.rel = 'noopener'; a.textContent = 'Envoyer le fichier sur WhatsApp';
+      wa.append(a);
+      addMsg('bot', `Je lis les documents texte, mais je ne peux pas encore ouvrir les photos ni les PDF ici : « ${fileNote.name} » est resté sur votre appareil. Pour que Julien le reçoive, envoyez-le sur WhatsApp.`, wa);
+    }
   }
 
   /* Transmission à Julien (cockpit) avec consentement explicite */
@@ -506,22 +516,22 @@
     f.innerHTML = `
       <strong>Transmettre ma demande à Julien</strong>
       <label>Prénom<input type="text" name="name" autocomplete="given-name" required></label>
-      <label>E-mail ou téléphone<input type="text" name="reach" autocomplete="email" required></label>
-      <label class="consent"><input type="checkbox" name="consent" required><span>J’accepte que JS-Innov.IA utilise ces données pour répondre à ma demande et me recontacter. <a href="/saas-confidentialite">Confidentialité</a></span></label>
+      <label>E-mail<input type="email" name="email" autocomplete="email" required></label>
+      <label>Téléphone (facultatif)<input type="tel" name="phone" autocomplete="tel"></label>
+      <label class="consent"><input type="checkbox" name="consent" required><span>J’accepte que Js-Innov.IA utilise les données transmises pour répondre à ma demande et me recontacter. Je peux retirer mon consentement à tout moment. <a href="/saas-confidentialite">Confidentialité</a></span></label>
       <button class="btn btn-gold" type="submit">Envoyer à Julien</button>
       <p class="hm" role="status" style="font-size:13px"></p>`;
     f.addEventListener('submit', async (e) => {
       e.preventDefault();
       const hm = $('.hm', f);
-      const reach = f.reach.value.trim();
-      if (!f.name.value.trim() || !reach) { hm.textContent = 'Indiquez votre prénom et un moyen de vous joindre.'; return; }
+      const email = f.email.value.trim();
+      if (!f.name.value.trim() || !email || !f.email.checkValidity()) { hm.textContent = 'Indiquez votre prénom et une adresse e-mail valide.'; (f.name.value.trim() ? f.email : f.name).focus(); return; }
       if (!f.consent.checked) { hm.textContent = 'Cochez la case de consentement pour que je puisse transmettre.'; f.consent.focus(); return; }
-      const isMail = /@/.test(reach);
       const btn = $('button', f); btn.disabled = true; hm.textContent = 'Transmission…';
       try {
         await call('submitElyneaRequest', {
           messages: history.slice(-10),
-          contact: { name: f.name.value.trim(), email: isMail ? reach : '', phone: isMail ? '' : reach },
+          contact: { name: f.name.value.trim(), email, phone: f.phone.value.trim() },
           consent: true,
           idempotency_key: `site2027-${id}`,
         });
