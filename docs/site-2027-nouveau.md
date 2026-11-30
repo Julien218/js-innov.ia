@@ -31,12 +31,24 @@ Pour changer une adresse : `window.JSI_CONFIG = { api: '…', videoBase: '…' }
 ## Pièces jointes envoyées à Elynea
 Le visiteur peut joindre jusqu'à 3 photos ou PDF (10 Mo chacun) à sa demande. Les fichiers ne partent qu'au moment où il transmet sa demande, après avoir coché le consentement.
 
-1. `POST /api/platform/functions/uploadElyneaFile` (corps brut, en-têtes `X-File-Name` et `X-Elynea-Consent: true`) : le serveur vérifie le type réel du fichier (JPG, PNG, WebP, GIF, HEIC, PDF), le range dans Dropbox et rend une référence signée valable 24 h.
-2. `submitElyneaRequest` reçoit `attachments: [références]`, vérifie chaque signature et ajoute à la demande transmise au cockpit la ligne `[Pièces jointes archivées]` avec le nom et le chemin Dropbox de chaque fichier (même convention que le chat du cockpit).
+1. `POST /api/platform/functions/uploadElyneaFile` (corps brut, en-têtes `X-File-Name` et `X-Elynea-Consent: true`) : le serveur vérifie le type réel du fichier (JPG, PNG, WebP, GIF, HEIC, PDF) et le range **sur le serveur IONOS**, dans `ELYNEA_FILES_DIR/AAAA-MM/` (droits 600).
+2. `submitElyneaRequest` ajoute à la demande transmise au cockpit la ligne `[Pièces jointes archivées]` avec, pour chaque fichier, un **lien de téléchargement signé** (`/api/elynea-files/...`), valable 180 jours.
+3. Un lien modifié, expiré ou sans signature répond 404. Les fichiers sont supprimés automatiquement après 365 jours.
 
-Variables à ajouter au conteneur du site (les mêmes identifiants Dropbox que le cockpit conviennent) :
-- `DROPBOX_APP_KEY`, `DROPBOX_APP_SECRET`, `DROPBOX_REFRESH_TOKEN`
-- `ELYNEA_FILES_DROPBOX_PATH` (facultatif, par défaut `/Js-Innov.IA/Elynea/Pieces-jointes`)
-- `ELYNEA_SITE_KEY` (déjà présente) sert aussi à signer les références.
+### Garder les fichiers entre deux mises en ligne
+Le conteneur est recréé à chaque mise en ligne. L'image déclare un volume `/app/data`, que Docker Compose conserve lors des recréations. Pour plus de sûreté, et pour pouvoir sauvegarder les fichiers, montez un dossier du serveur dans le service du site, dans le fichier Compose d'IONOS :
 
-Sans ces variables, l'envoi répond 503 et Elynea propose WhatsApp à la place.
+```yaml
+    volumes:
+      - /srv/jsinnovia/elynea-fichiers:/app/data/elynea-fichiers
+```
+
+puis `mkdir -p /srv/jsinnovia/elynea-fichiers` et redémarrez le service.
+
+### Réglages (facultatifs)
+- `ELYNEA_FILES_DIR` : dossier de stockage (par défaut `/app/data/elynea-fichiers`, défini dans l'image)
+- `PUBLIC_SITE_URL` : adresse utilisée dans les liens (par défaut `https://www.jsinnovia.com`)
+- `ELYNEA_FILES_LINK_DAYS` : validité des liens, 180 jours par défaut
+- `ELYNEA_FILES_RETENTION_DAYS` : conservation, 365 jours par défaut
+- `ELYNEA_SITE_KEY` (déjà présente) signe les références et les liens : la changer invalide les liens existants.
+- `ELYNEA_FILES_STORE=dropbox` + `DROPBOX_APP_KEY`, `DROPBOX_APP_SECRET`, `DROPBOX_REFRESH_TOKEN` : ancienne option Dropbox, plus nécessaire.
