@@ -5,7 +5,7 @@ import { extname, join, normalize } from 'node:path';
 import { auditSeo, SeoAuditError } from './server-seo-audit.mjs';
 import { createCheckoutSession, getCheckoutSummary, handleStripeWebhook, shopStatus, ShopError } from './server-shop.mjs';
 import { PRIVACY_CONSENT_TEXT, PRIVACY_NOTICE_VERSION, PRIVACY_POLICY_PATH, purposeForSource } from './privacy-consent.mjs';
-import { MAX_FILES_PER_REQUEST, attachmentsMessage, createDropboxStore, readBuffer, safeFileName, signFileRef, sniffType, verifyFileRef } from './server-elynea-files.mjs';
+import { MAX_FILES_PER_REQUEST, attachmentsMessage, createFileStore, readBuffer, safeFileName, signFileRef, sniffType, verifyFileRef } from './server-elynea-files.mjs';
 
 const dist = join(process.cwd(), 'dist');
 const port = Number.parseInt(process.env.PORT || '8080', 10);
@@ -13,10 +13,16 @@ const agentUrl = (process.env.JSINNOVIA_AGENT_URL || 'https://jsinnovia-agent-pr
 const elyneaUrl = (process.env.ELYNEA_NOVA_URL || 'https://cockpit.jsinnovia.com/api/public/elynea/chat').trim();
 const elyneaSubmitUrl = (process.env.ELYNEA_SUBMIT_URL || elyneaUrl.replace(/\/chat\/?$/, '/submit')).trim();
 const elyneaSiteKey = process.env.ELYNEA_SITE_KEY || '';
+const elyneaFiles = createFileStore({ secret: elyneaSiteKey });
+if (elyneaFiles.kind === 'disk' && elyneaFiles.configured) {
+  const purgeOld = () => elyneaFiles.purge().then((n) => n && console.log(`[elynea-files] ${n} fichier(s) supprimé(s) après la durée de conservation`)).catch(() => {});
+  setTimeout(purgeOld, 60_000).unref();
+  setInterval(purgeOld, 12 * 60 * 60 * 1000).unref();
+}
 const governanceConsentUrl = (process.env.GOVERNANCE_CONSENT_URL || elyneaUrl.replace(/\/api\/public\/elynea\/chat\/?$/, '/api/governance/public-consents')).trim();
 const playerDownloadUrl = (process.env.PIXELIUM_PLAYER_DOWNLOAD_URL || 'https://olivier-signage-cockpit-production.up.railway.app/api/player-download/latest').trim();
 const agentKey = process.env.AGENT_API_KEY || process.env.JSINNOVIA_AGENT_KEY || '';
-const elyneaFiles = createDropboxStore();
+
 const rateLimits = new Map();
 const MAX_RATE_LIMIT_CLIENTS = 5_000;
 const AGENT_TIMEOUT_MS = 20_000;
@@ -272,6 +278,27 @@ createServer(async (request, response) => {
 
   if (pathname === '/api/health') return json(response, 200, { status: 'ok', service: 'js-innovia-site', backend: 'nova' });
 
+  // Téléchargement d'une pièce jointe Elynea rangée sur le serveur (lien signé envoyé au cockpit).
+  if (pathname.startsWith('/api/elynea-files/')) {
+    if (request.method !== 'GET' && request.method !== 'HEAD') { response.setHeader('Allow', 'GET, HEAD'); return json(response, 405, { error: 'Méthode non autorisée' }); }
+    if (!allow(request, 'elynea-files-download', 120, 10 * 60_000)) return json(response, 429, { error: 'Trop de demandes.' });
+    const params = new URL(request.url, 'http://local').searchParams;
+    let path = '';
+    try { path = decodeURIComponent(pathname.slice('/api/elynea-files/'.length)); } catch { path = ''; }
+    const file = elyneaFiles.open ? await elyneaFiles.open(path, params.get('exp'), params.get('sig')) : null;
+    if (!file) return json(response, 404, { error: 'Fichier introuvable ou lien expiré.' });
+    response.writeHead(200, {
+      'Content-Type': file.type,
+      'Content-Length': file.size,
+      'Content-Disposition': `attachment; filename="${file.name.replace(/"/g, '')}"`,
+      'Cache-Control': 'private, no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'X-Robots-Tag': 'noindex, nofollow',
+    });
+    if (request.method === 'HEAD') return response.end();
+    return file.stream().pipe(response);
+  }
+
   if (pathname.startsWith('/api/shop/')) {
     try {
       if (pathname === '/api/shop/webhook') {
@@ -322,7 +349,7 @@ createServer(async (request, response) => {
         if (!allow(request, 'elynea-files', 12, 10 * 60_000)) return json(response, 429, { error: 'Trop de fichiers envoyés. Réessayez dans quelques minutes.' });
         if (request.headers['x-elynea-consent'] !== 'true') return json(response, 400, { error: 'Votre accord est requis avant l’envoi d’un fichier.' });
         if (!elyneaFiles.configured || !elyneaSiteKey || elyneaSiteKey.length < 32) {
-          console.error('[elynea-files] Dropbox or ELYNEA_SITE_KEY is not configured');
+          console.error('[elynea-files] file storage or ELYNEA_SITE_KEY is not configured');
           return json(response, 503, { error: 'L’envoi de fichiers n’est pas disponible pour le moment.' });
         }
         const buffer = await readBuffer(request);
@@ -330,8 +357,8 @@ createServer(async (request, response) => {
         if (!type) return json(response, 415, { error: 'Formats acceptés : photo (JPG, PNG, WebP, GIF, HEIC) ou PDF.' });
         const name = safeFileName(request.headers['x-file-name'], type);
         try {
-          const path = await elyneaFiles.save({ buffer, name });
-          const ref = { path, name, type, size: buffer.length, storedAt: new Date().toISOString() };
+          const saved = await elyneaFiles.save({ buffer, name });
+          const ref = { ...saved, name, type, size: buffer.length, storedAt: new Date().toISOString() };
           return json(response, 201, { ref: signFileRef(ref, elyneaSiteKey), name, size: buffer.length });
         } catch (error) {
           console.error('[elynea-files] upload failed:', error.message);

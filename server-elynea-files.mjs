@@ -3,6 +3,9 @@
 // transmise au cockpit — même convention « [Pièces jointes archivées] » que le chat du cockpit.
 // La référence rendue au navigateur est signée : le visiteur ne peut pas désigner un autre fichier.
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
+import { createReadStream } from 'node:fs';
+import { mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { join, resolve, sep } from 'node:path';
 
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 export const MAX_FILES_PER_REQUEST = 3;
@@ -62,8 +65,75 @@ export const verifyFileRef = (token, secret, now = Date.now()) => {
 // (le cockpit prend le dernier message du visiteur comme objet).
 export const attachmentsMessage = (refs) => ({
   role: 'assistant',
-  content: `[Pièces jointes archivées]\n${refs.map((ref) => `${ref.name} — ${ref.path}`).join('\n')}`.slice(0, 1000),
+  content: `[Pièces jointes archivées]\n${refs.map((ref) => `${ref.name} — ${ref.url || ref.path}`).join('\n')}`.slice(0, 1000),
 });
+
+/* ───────── Stockage sur le serveur (disque persistant du conteneur) ───────── */
+const MIME_BY_EXT = { '.jpg': 'image/jpeg', '.png': 'image/png', '.gif': 'image/gif', '.webp': 'image/webp', '.heic': 'image/heic', '.pdf': 'application/pdf' };
+const STORED_NAME = /^\d{4}-\d{2}\/\d{4}-\d{2}-\d{2}-[0-9a-f]{8}-[A-Za-z0-9._-]{1,90}$/;
+
+// Lien de téléchargement signé : seul quelqu'un qui a reçu le lien (le cockpit) peut ouvrir le fichier.
+export const signDownload = (path, secret, expiresAt) => sign(`${path}|${expiresAt}`, secret);
+export const verifyDownload = (path, exp, sig, secret, now = Date.now()) => {
+  if (!STORED_NAME.test(path) || !/^\d{10,13}$/.test(String(exp)) || Number(exp) < now || !secret) return false;
+  const expected = Buffer.from(signDownload(path, secret, Number(exp)));
+  const given = Buffer.from(String(sig || ''));
+  return expected.length === given.length && timingSafeEqual(expected, given);
+};
+
+export const createDiskStore = ({
+  dir = process.env.ELYNEA_FILES_DIR || '',
+  publicUrl = (process.env.PUBLIC_SITE_URL || 'https://www.jsinnovia.com').replace(/\/$/, ''),
+  linkDays = Number(process.env.ELYNEA_FILES_LINK_DAYS || 180),
+  retentionDays = Number(process.env.ELYNEA_FILES_RETENTION_DAYS || 365),
+  secret = '',
+} = {}) => {
+  const root = dir ? resolve(dir) : '';
+  const configured = Boolean(root);
+
+  const save = async ({ buffer, name, now = new Date() }) => {
+    if (!configured) throw new Error('disk-not-configured');
+    const month = now.toISOString().slice(0, 7);
+    const path = `${month}/${now.toISOString().slice(0, 10)}-${randomUUID().slice(0, 8)}-${name}`;
+    await mkdir(join(root, month), { recursive: true, mode: 0o700 });
+    await writeFile(join(root, path), buffer, { mode: 0o600, flag: 'wx' });
+    const exp = now.getTime() + linkDays * 24 * 60 * 60 * 1000;
+    const url = `${publicUrl}/api/elynea-files/${path}?exp=${exp}&sig=${signDownload(path, secret, exp)}`;
+    return { path: `serveur:${path}`, url };
+  };
+
+  // Rend le chemin disque d'un fichier si le lien est valide, sinon null.
+  const open = async (path, exp, sig) => {
+    if (!configured || !verifyDownload(path, exp, sig, secret)) return null;
+    const file = resolve(root, path);
+    if (!file.startsWith(root + sep)) return null;
+    try {
+      const info = await stat(file);
+      if (!info.isFile()) return null;
+      const ext = path.slice(path.lastIndexOf('.')).toLowerCase();
+      return { stream: () => createReadStream(file), size: info.size, type: MIME_BY_EXT[ext] || 'application/octet-stream', name: path.split('/').pop().slice(20) };
+    } catch { return null; }
+  };
+
+  // Suppression automatique après la durée de conservation (RGPD).
+  const purge = async (now = Date.now()) => {
+    if (!configured || !(retentionDays > 0)) return 0;
+    let removed = 0;
+    const limit = now - retentionDays * 24 * 60 * 60 * 1000;
+    for (const month of await readdir(root).catch(() => [])) {
+      if (!/^\d{4}-\d{2}$/.test(month)) continue;
+      const folder = join(root, month);
+      for (const name of await readdir(folder).catch(() => [])) {
+        const info = await stat(join(folder, name)).catch(() => null);
+        if (info?.isFile() && info.mtimeMs < limit) { await rm(join(folder, name), { force: true }); removed += 1; }
+      }
+      if (!(await readdir(folder).catch(() => [])).length) await rm(folder, { recursive: true, force: true });
+    }
+    return removed;
+  };
+
+  return { configured, kind: 'disk', save, open, purge };
+};
 
 const dropboxApiArg = (value) => JSON.stringify(value).replace(/[^\x20-\x7E]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
 
@@ -109,10 +179,16 @@ export const createDropboxStore = ({
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.path_display) throw new Error(`dropbox-upload-${response.status}`);
-    return data.path_display;
+    return { path: data.path_display };
   };
 
-  return { configured, save };
+  return { configured, kind: 'dropbox', save };
+};
+
+// Serveur par défaut dès qu'un dossier est configuré ; Dropbox seulement si demandé.
+export const createFileStore = ({ secret = '', env = process.env } = {}) => {
+  const choice = (env.ELYNEA_FILES_STORE || (env.ELYNEA_FILES_DIR ? 'disk' : 'dropbox')).toLowerCase();
+  return choice === 'dropbox' ? createDropboxStore() : createDiskStore({ secret });
 };
 
 export const readBuffer = async (request, limit = MAX_FILE_BYTES) => {

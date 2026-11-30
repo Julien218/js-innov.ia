@@ -60,7 +60,7 @@ test('the Dropbox store refuses to run without credentials and uploads with a re
   };
   const store = createDropboxStore({ appKey: 'k', appSecret: 's', refreshToken: 'r', root: '/Racine', fetchImpl });
   const saved = await store.save({ buffer: Buffer.from('x'), name: 'logo.png', now: new Date('2026-11-29T20:00:00Z') });
-  assert.match(saved, /^\/Racine\/2026-11\/2026-11-29-[0-9a-f]{8}-logo\.png$/);
+  assert.match(saved.path, /^\/Racine\/2026-11\/2026-11-29-[0-9a-f]{8}-logo\.png$/);
   assert.equal(calls[1].options.headers.Authorization, 'Bearer tok');
   assert.equal(JSON.parse(calls[1].options.headers['Dropbox-API-Arg']).mode, 'add');
   await store.save({ buffer: Buffer.from('y'), name: 'b.png' });
@@ -76,4 +76,41 @@ test('the server wires the upload route, the signed attachments and ships the mo
   assert.match(server, /x-elynea-consent/);
   assert.match(server, /messages: withAttachments\(body\)/);
   assert.match(dockerfile, /server-elynea-files\.mjs/);
+  assert.match(dockerfile, /ELYNEA_FILES_DIR=\/app\/data\/elynea-fichiers/);
+  assert.match(server, /\/api\/elynea-files\//);
+});
+
+test('files are kept on the server and only a signed link opens them', async () => {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const { createDiskStore, verifyDownload } = await load();
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'elynea-'));
+  const store = createDiskStore({ dir, publicUrl: 'https://www.jsinnovia.com', linkDays: 180, secret: SECRET });
+  const saved = await store.save({ buffer: Buffer.from('%PDF-1.7 test'), name: 'devis.pdf', now: new Date() });
+  assert.match(saved.path, /^serveur:\d{4}-\d{2}\/\d{4}-\d{2}-\d{2}-[0-9a-f]{8}-devis\.pdf$/);
+  const url = new URL(saved.url);
+  assert.equal(url.origin, 'https://www.jsinnovia.com');
+  const rel = decodeURIComponent(url.pathname.replace('/api/elynea-files/', ''));
+  const exp = url.searchParams.get('exp');
+  const sig = url.searchParams.get('sig');
+  assert.equal(fs.statSync(path.join(dir, rel)).mode & 0o777, 0o600);
+
+  const file = await store.open(rel, exp, sig);
+  assert.equal(file.type, 'application/pdf');
+  assert.equal(file.name, 'devis.pdf');
+  assert.equal(await store.open(rel, exp, sig.replace(/.$/, (c) => (c === 'A' ? 'B' : 'A'))), null);
+  assert.equal(await store.open(rel, String(Number(exp) + 1), sig), null);
+  assert.equal(await store.open('../../etc/passwd', exp, sig), null);
+  assert.equal(verifyDownload(rel, Date.now() - 1, sig, SECRET), false);
+
+  assert.equal(await store.purge(Date.now()), 0);
+  assert.equal(await store.purge(Date.now() + 366 * 24 * 60 * 60 * 1000), 1);
+  assert.equal(fs.existsSync(path.join(dir, rel)), false);
+});
+
+test('the server store is chosen as soon as a folder is configured', async () => {
+  const { createFileStore } = await load();
+  assert.equal(createFileStore({ env: { ELYNEA_FILES_DIR: '/tmp/x' } }).kind, 'disk');
+  assert.equal(createFileStore({ env: {} }).kind, 'dropbox');
+  assert.equal(createFileStore({ env: { ELYNEA_FILES_DIR: '/tmp/x', ELYNEA_FILES_STORE: 'dropbox' } }).kind, 'dropbox');
 });
